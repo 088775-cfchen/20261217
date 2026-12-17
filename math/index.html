@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>書店數學問答</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2b1b0e, #5c3a21);
+      color: #fff;
+      font-family: "Microsoft JhengHei", sans-serif;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      padding: 32px;
+      border-radius: 20px;
+      width: min(92vw, 420px);
+      text-align: center;
+      border: 2px solid #ffe066;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    }
+    h1 { color: #ffe066; margin-top: 0; }
+    .question { font-size: 32px; font-weight: bold; margin: 24px 0; }
+    input {
+      width: 140px;
+      padding: 10px;
+      font-size: 24px;
+      text-align: center;
+      border-radius: 10px;
+      border: none;
+      margin-bottom: 16px;
+    }
+    button {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      font-size: 20px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      background: #ffe066;
+      color: #2b1b0e;
+      cursor: pointer;
+    }
+    #feedback { margin-top: 14px; font-size: 18px; min-height: 24px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>MATH 書店問答</h1>
+    <div id="progress">第 1 / 3 題</div>
+    <div class="question" id="question">載入中...</div>
+    <input type="number" id="answer" placeholder="輸入答案" />
+    <button id="submitBtn">送出答案</button>
+    <div id="feedback"></div>
+  </div>
+
+  <script>
+    // 簡單的加減乘除數學題庫
+    const questions = [
+      { text: '12 + 8 = ?', ans: 20 },
+      { text: '15 - 6 = ?', ans: 9 },
+      { text: '6 × 4 = ?', ans: 24 }
+    ];
+
+    let index = 0;
+    let score = 0;
+    const progressEl = document.getElementById('progress');
+    const questionEl = document.getElementById('question');
+    const answerEl = document.getElementById('answer');
+    const feedbackEl = document.getElementById('feedback');
+
+    function showQuestion() {
+      progressEl.textContent = `第 ${index + 1} / ${questions.length} 題`;
+      questionEl.textContent = questions[index].text;
+      answerEl.value = '';
+      answerEl.focus();
+    }
+
+    function submit() {
+      const val = Number(answerEl.value);
+      if (answerEl.value === '') return;
+
+      if (val === questions[index].ans) {
+        score++;
+        feedbackEl.textContent = '答對了！';
+        feedbackEl.style.color = '#7CFC00';
+      } else {
+        feedbackEl.textContent = `答錯了，正確答案是 ${questions[index].ans}`;
+        feedbackEl.style.color = '#ff8080';
+      }
+
+      index++;
+      setTimeout(() => {
+        feedbackEl.textContent = '';
+        if (index < questions.length) {
+          showQuestion();
+        } else {
+          // 全部答完，送出 postMessage 回到 3D 小鎮
+          window.parent.postMessage({ type: 'math-cleared', score, total: questions.length }, '*');
+        }
+      }, 900);
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', submit);
+    answerEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submit();
+    });
+
+    showQuestion();
+  </script>
+</body>
+</html>

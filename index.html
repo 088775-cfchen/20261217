@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>3D 小鎮冒險 — 電玩店與書店</title>
+
+  <!-- 設定 importmap，讓 main.js 可以直接 import 'three' 而不用 CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/three.module.js"
+      }
+    }
+  </script>
+
+  <style>
+    /* 讓網頁全螢幕顯示，隱藏捲軸，並防止手機觸控時不小心選取文字 */
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #87ceeb;
+      font-family: "Microsoft JhengHei", system-ui, sans-serif;
+    }
+
+    /* 提示文字（電腦版在下方中央） */
+    #prompt {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 20, 30, 0.85);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      border: 2px solid #ff55cc;
+      display: none;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* 過關橫幅（上方中央） */
+    #banner {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #6a0dad, #ff1493);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 16px;
+      font-size: 22px;
+      font-weight: bold;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      border: 2px solid #fff;
+      display: none;
+      z-index: 20;
+      text-align: center;
+    }
+
+    /* 畫面轉場黑幕 */
+    #fade {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      z-index: 30;
+    }
+    #fade.active { opacity: 1; pointer-events: auto; }
+
+    /* 全螢幕遊戲 iframe（電玩店或書店） */
+    #gameFrame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+      z-index: 40;
+      background: #000;
+    }
+
+    /* 手機虛擬按鍵容器（預設在窄螢幕或觸控裝置顯示） */
+    #touchControls {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .dpad {
+      position: absolute;
+      left: 20px;
+      bottom: 24px;
+      width: 144px;
+      height: 144px;
+      pointer-events: auto;
+    }
+    .dpad button {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.8);
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      font-size: 20px;
+      font-weight: bold;
+      touch-action: none;
+    }
+    .dpad button:active { background: rgba(255,85,204,0.8); }
+    #btnUp { left: 48px; top: 0; }
+    #btnDown { left: 48px; bottom: 0; }
+    #btnLeft { left: 0; top: 48px; }
+    #btnRight { right: 0; top: 48px; }
+
+    /* 右下角圓形「E」按鈕 */
+    #btnE {
+      position: absolute;
+      right: 28px;
+      bottom: 40px;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: rgba(255, 20, 147, 0.78);
+      color: #fff;
+      font-size: 26px;
+      font-weight: bold;
+      pointer-events: auto;
+      touch-action: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+    }
+    #btnE:active { transform: scale(0.92); background: #ff1493; }
+
+    /* 手機螢幕時，提示文字改放畫面上方，並顯示虛擬按鈕 */
+    @media (max-width: 900px), (pointer: coarse) {
+      #touchControls { display: block; }
+      #prompt {
+        bottom: auto;
+        top: 18px;
+        font-size: 16px;
+      }
+      #banner { top: 68px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="prompt">按 E 開門</div>
+  <div id="banner"></div>
+  <div id="fade"></div>
+  <iframe id="gameFrame" title="小遊戲"></iframe>
+
+  <!-- 手機觸控按鈕 -->
+  <div id="touchControls">
+    <div class="dpad">
+      <button id="btnUp">↑</button>
+      <button id="btnDown">↓</button>
+      <button id="btnLeft">←</button>
+      <button id="btnRight">→</button>
+    </div>
+    <button id="btnE">E</button>
+  </div>
+
+  <!-- 載入主要的 3D 小鎮程式 -->
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
